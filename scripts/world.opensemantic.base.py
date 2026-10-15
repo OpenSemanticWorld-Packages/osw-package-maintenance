@@ -17,7 +17,7 @@ package_meta_data = WorldMeta(
     # Provide a package description
     description=("Provides base items like Article, Person, Project"),
     # Specify the package version - use semantic versioning
-    version="0.43.0",
+    version="0.43.1",
     # Specify the required PagePackages
     requiredPackages=[
         "world.opensemantic.core",

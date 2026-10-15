@@ -19,7 +19,7 @@ package_meta_data = WorldMeta(
         "Provides core functionalities of OpenSemanticWorld / OpenSemanticLab"
     ),
     # Specify the package version - use semantic versioning
-    version="0.59.0",
+    version="0.59.1",
     # Specify the required MediaWiki extensions
     requiredExtensions=["OpenSemanticLab", "ExternalData", "WikiMarkdown"],
     # Specify the required PagePackages
@@ -73,6 +73,7 @@ package_meta_data = WorldMeta(
         "Category:OSW3e3f5dd4f71842fbb8f270e511af8031",  # LocalFile
         "Category:OSW05b244d0a669436e96fe4e1631d5a171",  # RemoteFile
         "Category:OSW11a53cdfbdc24524bf8ac435cbf65d9d",  # WikiFile => mwjson editor file upload schema
+        "Category:OSWbd03ae43c1954ca889860ecf170682ef",  # PagePatch
         # NOTE: Process, Task, PhysicalItem, Tool, Event, Status, Priority
         # categories + items moved to world.opensemantic.base
         "Category:OSWcbb09a36336740c6a2cd62db9bf647ec",  # IntangibleItem
@@ -122,6 +123,7 @@ package_meta_data = WorldMeta(
         "Property:HasVersion",
         "Property:HasRange",  # Value range for ObjectProperty
         "Property:HasCharacteristic",  # Links entity to CharacteristicType
+        "Property:HasPatchTarget",  # Page a PagePatch applies to
         # Templates
         "Template:Helper/UI/Tiles/Grid",
         "Template:Helper/UI/Tiles/Tile",
