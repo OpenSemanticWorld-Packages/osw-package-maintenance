@@ -19,7 +19,7 @@ package_meta_data = WorldMeta(
         "Provides battery specific items like ElectrochemicalTest, BatteryCell, etc."
     ),
     # Specify the package version - use semantic versioning
-    version="1.2.2",
+    version="1.5.0",
     # Specify the required PagePackages
     requiredPackages=["world.opensemantic.base", "world.opensemantic.lab"],
     # Author(s)
@@ -80,6 +80,11 @@ package_meta_data = WorldMeta(
         "Category:OSWbdc9f7996dfc4e518f468e1ed01a570c",  # Nmc622Electrode
         "Category:OSW5c1c253b8f0e40a69183fb4dcfc4a90e",  # Nmc811Electrode
         "Category:OSWdd31fe7aeeee4565a7c16254b9948874",  # BatteryElectrodeType
+        # Cycling data
+        "Category:OSW5af2a0c1f6a848b591678b2473674a49",  # ElectrochemicalCyclingDataset
+        "Category:OSW52787b16dd264707a2d2af4a3b866936",  # CyclingDataRow
+        "Category:OSW35cc1037a1be46c3b41135df4db904de",  # CycleSummaryDataset
+        "Category:OSW24e6fc10a77f43b1ac481e0c102ade64",  # CycleDataRow
         # AnalyticalLaboratoryProcess , subcategories and meta categories
         "Category:OSW6f39d77241e24a33ab6d036dfac03ace",  # ElectrochemicalTest
         "Category:OSW9d5fc755409c433b822cf5c8feecdb32",  # MechanicalTest
@@ -111,6 +116,8 @@ package_meta_data = WorldMeta(
         "Category:OSW4744375e811943b2a21e922cded383fc",  # ElectrochemicalCell
         "Category:OSW59e55b5ffb654d4ba24c5d2c0bb755e4",  # BatteryModuleWithSensors
         "Category:OSW680453b7563749a0a33f6be16036c81d",  # BatteryCell
+        "Category:OSWf80456d65087488fb202f72f031d9df4",  # CylindricalCell
+        "Category:OSW3d1616266eea400aa0cdae0e1d8cfead",  # PrismaticCell
         "Category:OSW8c6de716ad66479a9b8bd6f786f6df6e",  # BatteryCellType
         # BatteryCellFormat and all subcategories and instances
         "Category:OSWf04e73d3c3cb4e4ea7033066e472e9ff",  # BatteryCellFormat
