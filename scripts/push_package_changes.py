@@ -450,6 +450,10 @@ def push_pages(
         for slot_name, url_path in slots_to_push.items():
             content = read_slot_content(package_path, subdir, url_path, tree=tree)
             if content is not None:
+                if slot_name == "main" and not isinstance(content, str):
+                    # The page is not loaded (do_init=False), so osw assumes a
+                    # wikitext main slot and would send a dict as Python repr.
+                    content = json.dumps(content, ensure_ascii=False, indent=4)
                 page.set_slot_content(slot_name, content)
                 edits += 1
                 if debug:
