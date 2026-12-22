@@ -24,7 +24,7 @@ Usage:
     python scripts/migrations/migrate_world.opensemantic.lab_0.7.0-c47c2a1_to_0.9.0-791f06b.py --execute
 
     # Target a specific wiki
-    python scripts/migrations/migrate_world.opensemantic.lab_0.7.0-c47c2a1_to_0.9.0-791f06b.py -d test.terravac.cloud --cred-file path/to/accounts.pwd.yaml
+    python scripts/migrations/migrate_world.opensemantic.lab_0.7.0-c47c2a1_to_0.9.0-791f06b.py -d <domain> --cred-file path/to/accounts.pwd.yaml
 """
 
 import sys

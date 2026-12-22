@@ -17,7 +17,7 @@ Usage:
     python scripts/migrations/migrate_world.opensemantic.base_0.42.6-405159c_to_0.42.8-4295326.py --execute
 
     # Target a specific wiki
-    python scripts/migrations/migrate_world.opensemantic.base_0.42.6-405159c_to_0.42.8-4295326.py -d test.terravac.cloud --cred-file path/to/accounts.pwd.yaml
+    python scripts/migrations/migrate_world.opensemantic.base_0.42.6-405159c_to_0.42.8-4295326.py -d <domain> --cred-file path/to/accounts.pwd.yaml
 """
 
 import sys

@@ -4,25 +4,32 @@ Provides CLI argument parsing, wiki connection, SMW instance querying,
 and the migrate-all-pages loop. Each migration script only needs to define:
   - DEFAULT_CATEGORIES: list of category IRIs to query
   - DEFAULT_COMMENT: default edit summary
-  - migrate_page(page, page_title, *, log=True) -> bool
+  - migrate_page(page, page_title) -> bool
+
+``migrate_page`` may also declare ``dryrun`` and ``wtsite`` keyword
+parameters; they are passed when present.
+
+A migration that must not depend on SMW passes ``list_pages(wtsite)`` instead:
+it returns the page titles to migrate and replaces the category query.
 """
 
 import argparse
+import inspect
 import sys
 from pathlib import Path
 from typing import Callable, List, Optional
 
 # Make the parent scripts/ directory importable (for reusable.py)
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from reusable import CRED_FILEPATH_DEFAULT
-
 from osw.auth import CredentialManager
-from osw.wtsite import WtSite, WtPage
+from osw.wtsite import WtPage, WtSite
+from reusable import CRED_FILEPATH_DEFAULT
 
 DEFAULT_DOMAIN = "wiki-dev.open-semantic-lab.org"
 
 # Type alias for migrate_page functions
 MigratePageFn = Callable[[WtPage, str], bool]
+ListPagesFn = Callable[[WtSite], List[str]]
 
 
 def query_instances(wtsite: WtSite, category: str) -> list:
@@ -37,6 +44,7 @@ def run_migration(
     default_categories: List[str],
     default_comment: str,
     migrate_page: MigratePageFn,
+    list_pages: Optional[ListPagesFn] = None,
     argv: Optional[List[str]] = None,
 ) -> int:
     """Run a migration with standard CLI, connection, and loop logic.
@@ -52,6 +60,9 @@ def run_migration(
     migrate_page:
         Function(page, page_title) -> bool. Must call page.set_slot_content
         if it returns True.
+    list_pages:
+        Optional Function(wtsite) -> page titles. Replaces the SMW category
+        query, for migrations that need every page and cannot rely on SMW.
     argv:
         Optional argument list (for testing). Defaults to sys.argv[1:].
     """
@@ -60,27 +71,38 @@ def run_migration(
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.add_argument(
-        "-d", "--domain", default=DEFAULT_DOMAIN,
+        "-d",
+        "--domain",
+        default=DEFAULT_DOMAIN,
         help=f"Target wiki domain (default: {DEFAULT_DOMAIN})",
     )
     parser.add_argument(
-        "--cred-file", type=Path, default=CRED_FILEPATH_DEFAULT,
+        "--cred-file",
+        type=Path,
+        default=CRED_FILEPATH_DEFAULT,
         help=f"Path to credentials file (default: {CRED_FILEPATH_DEFAULT})",
     )
     parser.add_argument(
-        "--execute", action="store_true",
+        "--execute",
+        action="store_true",
         help="Actually apply changes. Without this flag, runs in dry-run mode.",
     )
     parser.add_argument(
-        "--categories", nargs="+", default=default_categories,
+        "--categories",
+        nargs="+",
+        default=default_categories,
         help="Categories whose instances to migrate",
     )
     parser.add_argument(
-        "--pages", nargs="+", default=None,
+        "--pages",
+        nargs="+",
+        default=None,
         help="Explicit page titles to migrate (skips SMW query)",
     )
     parser.add_argument(
-        "-c", "--comment", default=default_comment,
+        "-c",
+        "--comment",
+        default=default_comment,
         help="Edit comment for wiki edits",
     )
 
@@ -102,6 +124,10 @@ def run_migration(
 
     if args.pages:
         page_titles = args.pages
+    elif list_pages is not None:
+        print("Listing pages...")
+        page_titles = list_pages(wtsite)
+        print(f"  found {len(page_titles)} pages")
     else:
         page_titles = []
         seen = set()
@@ -119,6 +145,16 @@ def run_migration(
 
     print(f"\nProcessing {len(page_titles)} pages...\n")
 
+    # A migration whose effect reaches past the page it edits - one that
+    # uploads a file, say - has to know whether this is a dry run. It gets
+    # told when it asks for it, so the plain transforms keep their signature.
+    parameters = inspect.signature(migrate_page).parameters
+    extra = {}
+    if "dryrun" in parameters:
+        extra["dryrun"] = dryrun
+    if "wtsite" in parameters:
+        extra["wtsite"] = wtsite
+
     modified = 0
     skipped = 0
     errors = 0
@@ -127,7 +163,7 @@ def run_migration(
         print(f"[{title}]")
         try:
             page = wtsite.get_page(WtSite.GetPageParam(titles=[title])).pages[0]
-            was_changed = migrate_page(page, title)
+            was_changed = migrate_page(page, title, **extra)
             if was_changed:
                 if not dryrun:
                     page.edit(comment=args.comment)
