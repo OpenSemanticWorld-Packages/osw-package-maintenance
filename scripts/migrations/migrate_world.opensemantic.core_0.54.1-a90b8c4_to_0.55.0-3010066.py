@@ -26,8 +26,18 @@ their next save. This migration only changes the pages where a save cannot:
      generated is only reported: a save would replace the first object, and
      whether it is manual needs a decision.
 
-The jsonschema slot is the only slot that is written, and $defs/generated is not
-regenerated: that happens on the next save of each page.
+  C. A text in the root "title*" or "description*" of a page in the layout before
+     v0.55.0 that the jsondata does not hold. A save copies both from the
+     generated section, which renders them from the jsondata "label" and
+     "description", so the text would be lost, typically a translation. A
+     language the jsondata lacks is added to "label" or "description". The same
+     language with a different text is left alone: before v0.55.0 the root was
+     rendered from the jsondata on every save, so a different root text is an
+     older value of a label that was changed since. A text with a replacement
+     character (U+FFFD) is reported and not copied.
+
+The jsonschema and, for case C, the jsondata slot are written. $defs/generated is
+not regenerated: that happens on the next save of each page.
 
 Pages are listed from the page table, not via SMW, so none is missed.
 
@@ -217,8 +227,30 @@ def _describe(entries: list) -> str:
     ) + "]"
 
 
+def keep_root_texts(schema: dict, jsondata: dict) -> Tuple[List[str], List[str]]:
+    """Case C. Returns the texts added to the jsondata and the ones to decide."""
+    added, decide = [], []
+    for star, field in (("title*", "label"), ("description*", "description")):
+        root = schema.get(star)
+        if not isinstance(root, dict):
+            continue
+        entries = jsondata.get(field)
+        if not isinstance(entries, list):
+            continue
+        have = {e.get("lang", "en"): e.get("text") for e in entries if isinstance(e, dict)}
+        for lang, text in root.items():
+            if not text or not isinstance(text, str) or have.get(lang) == text:
+                continue
+            if "\ufffd" in text:
+                decide.append(f"{star}.{lang} has a damaged character: {text!r}")
+            elif lang not in have:
+                entries.append({"text": text, "lang": lang})
+                added.append(f"{field} {lang}: {text!r}")
+    return added, decide
+
+
 def migrate_page(page: WtPage, page_title: str, wtsite: WtSite) -> bool:
-    """Apply cases A and B. Returns True if the page was modified."""
+    """Apply cases A, B and C. Returns True if the page was modified."""
     global _cache
     if _cache is None or _cache.wtsite is not wtsite:
         _cache = _TemplateCache(wtsite)
@@ -255,9 +287,22 @@ def migrate_page(page: WtPage, page_title: str, wtsite: WtSite) -> bool:
                 schema["@context"] = rebuilt
                 changed = True
 
+    jsondata_changed = False
+    if not has_generated:
+        jsondata = page.get_slot_content("jsondata")
+        if isinstance(jsondata, dict):
+            added, decide = keep_root_texts(schema, jsondata)
+            for text in added:
+                print(f"  C: added to {text}")
+            for text in decide:
+                print(f"  DECIDE: {text}")
+            if added:
+                page.set_slot_content("jsondata", jsondata)
+                jsondata_changed = True
+
     if changed:
         page.set_slot_content("jsonschema", schema)
-    return changed
+    return changed or jsondata_changed
 
 
 if __name__ == "__main__":
